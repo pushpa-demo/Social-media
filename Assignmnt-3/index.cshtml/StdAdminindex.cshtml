@@ -1,0 +1,231 @@
+<link rel="stylesheet" href="~/css/admin-index.css" />
+@model IEnumerable<CourseModel>
+@{
+    ViewBag.Title = "Courses List";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-2 px-md-4 py-3">
+    <div class="course-table-wrapper p-3 p-md-5">
+
+        <!-- Header + Search + Create -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-3">
+            <h2 class="fw-bold text-nowrap mb-2 mb-md-0" style="font-size:1.2rem;">
+                Courses List
+            </h2>
+            <div class="d-flex align-items-center gap-2 header-controls">
+                <div class="custom-search-group">
+                    <input
+                        type="text"
+                        id="courseSearch"
+                        class="custom-search-input"
+                        placeholder="Search..."
+                        autocomplete="off" />
+                    <span class="custom-search-icon" id="searchIcon">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                </div>
+                <a
+                    asp-controller="Admin"
+                    asp-action="CreateCourse"
+                    class="btn btn-primary btn-sm flex-shrink-0"
+                    style="background:#0057FF;">
+                    Create New Course
+                </a>
+            </div>
+        </div>
+
+        <!-- Courses Table -->
+        <div class="table-responsive">
+            <table
+                id="courseTable"
+                tabindex="-1"
+                class="table table-borderless align-middle mb-0 course-table-min-width"
+                style="background:#fff;">
+                <thead>
+                    <tr>
+                        <th class="text-uppercase fw-bold ps-1 ps-md-4">Course Name</th>
+                        <th class="text-uppercase fw-bold">Course Description</th>
+                        <th class=" text-uppercase fw-bold">No of Days in Week</th>
+                        <th class="text-uppercase fw-bold">Time</th>
+                        <th class="text-uppercase fw-bold text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No courses available.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var course in Model)
+                        {
+                            <tr>
+                                <td class="align-middle ps-1 ps-md-4">@course.CourseName</td>
+                                <td class="align-middle">
+                                    @{
+                                        var desc = course.Description ?? "";
+                                        @((desc.Length > 30)
+                                            ? desc.Substring(0, 27) + "..."
+                                            : desc);
+                                    }
+                                </td>
+                                <td class="ps-5">@course.NoOfDays</td>
+                                <td class="align-middle">
+                                    @if (course.FromTime != default)
+                                    {
+                                        @DateTime.Today.Add(course.FromTime).ToString("h:mm tt")
+                                    }
+                                </td>
+                                <td class="text-center justify-content-center d-flex">
+                                    <a
+                                        asp-controller="Admin"
+                                        asp-action="EditCourse"
+                                        asp-route-id="@course.CourseId"
+                                        class="text-dark text-decoration-none me-3"
+                                        title="Edit"
+                                        data-bs-toggle="tooltip">
+                                        <svg
+                                            width="23"
+                                            height="23"
+                                            viewBox="0 0 23 23"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <g>
+                                                <rect
+                                                    x="3"
+                                                    y="18"
+                                                    width="17"
+                                                    height="2"
+                                                    fill="black" />
+                                                <path
+                                                    d="M16.5 4.5L18.5 6.5C18.7761 6.77614 18.7761 7.22386 
+                                                       18.5 7.5L8 18H5V15L15.5 4.5C15.7761 4.22386 
+                                                       16.2239 4.22386 16.5 4.5Z"
+                                                    stroke="black"
+                                                    stroke-width="1.5"
+                                                    fill="none" />
+                                            </g>
+                                        </svg>
+                                    </a>
+                                    <a
+                                        href="javascript:void(0);"
+                                        class="text-dark"
+                                        title="Delete"
+                                        data-bs-toggle="tooltip"
+                                        onclick="showDeleteModal(@course.CourseId)">
+                                        <svg
+                                            width="23"
+                                            height="23"
+                                            viewBox="0 0 23 23"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <g>
+                                                <rect
+                                                    x="7"
+                                                    y="9"
+                                                    width="9"
+                                                    height="9"
+                                                    fill="black" />
+                                                <rect
+                                                    x="6"
+                                                    y="7"
+                                                    width="11"
+                                                    height="2"
+                                                    fill="black" />
+                                                <rect
+                                                    x="9"
+                                                    y="4"
+                                                    width="5"
+                                                    height="2"
+                                                    fill="black" />
+                                            </g>
+                                        </svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade mx-auto" id="deleteCourseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3" style="border-radius: 16px;">
+            <div class="d-flex justify-content-end align-items-center pt-2 pe-2">
+                <button type="button" class="btn p-0 brd p-2" data-bs-dismiss="modal" aria-label="Close" style="background:none; border:none;">
+                    <i class="fa-solid fa-circle-xmark fa-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body text-center pb-2">
+                <h5 class="fw-semibold mb-3" style="font-size:1.15rem; letter-spacing:0.5px; color:#171725;">
+                    Are you sure to Delete this Record?
+                </h5>
+                <p class="mb-4 px-2 pb-2" style="color:#212529BF; font-size:0.98rem;">
+                    Do you really want to delete this course? This process cannot be undone.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" class="btn btn-outline-dark px-4 fw-semibold" data-bs-dismiss="modal" style="border-radius:8px;">
+                        Cancel
+                   </button>
+                    <form id="deleteCourseForm"
+                          method="post"
+                          asp-action="DeleteCourse"
+                          asp-controller="Admin"
+                          class="d-inline">
+                        <input type="hidden" name="id" id="deleteCourseId" />
+                        <button type="submit" class="btn px-4 btn-hover-clr" style="color:#fff; border-radius:8px;">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var table = $('#courseTable').DataTable({
+                paging: true,
+                pageLength: 10,
+                ordering: false,
+                searching: true,
+                lengthChange: false,
+                info: false,
+                // scrollX: true,
+                dom: 't<"bottom d-flex justify-content-start"p>',
+                language: {
+                    search: "",
+                    paginate: { previous: "<", next: ">" },
+"zeroRecords": "No matching records are found" 
+                }
+            });
+
+            $('#courseSearch').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+            $('#searchIcon').on('click', function (e) {
+                e.preventDefault();
+                table.search($('#courseSearch').val()).draw();
+            });
+        });
+
+        function showDeleteModal(courseId) {
+            $('#deleteCourseId').val(courseId);
+            var modal = new bootstrap.Modal(
+                document.getElementById('deleteCourseModal')
+            );
+            modal.show();
+        }
+    </script>
+}
